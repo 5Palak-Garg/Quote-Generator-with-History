@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quote Generator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>✨ Quote Generator</h1>
+
+    <div class="quote-box">
+        <p id="quote">Click button to get a quote</p>
+        <h3 id="author"></h3>
+    </div>
+
+    <button onclick="getQuote()">Generate Quote</button>
+
+    <h2>Quote History</h2>
+    <div id="history"></div>
+</div>
+
+<script>
+function getQuote() {
+    fetch('/get_quote')
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById('quote').innerText =
+            `"${data.quote}"`;
+
+        document.getElementById('author').innerText =
+            "- " + data.author;
+
+        loadHistory();
+    });
+}
+
+function loadHistory() {
+    fetch('/history')
+    .then(response => response.json())
+    .then(data => {
+        let historyDiv =
+            document.getElementById('history');
+
+        historyDiv.innerHTML = '';
+
+        data.forEach(item => {
+            historyDiv.innerHTML += `
+                <div class="history-item">
+                    "${item[0]}"
+                    <br>
+                    <small>- ${item[1]}</small>
+                </div>
+            `;
+        });
+    });
+}
+
+loadHistory();
+</script>
+
+</body>
+</html>
